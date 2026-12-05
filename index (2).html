@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA · Comparateur de devis literie</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#0E1726;--carte:#121D30;--bord:#2A3650;--texte:#F1F3F7;--doux:#AEB7C6;--jaune:#F4BE6E;--violet:#6D4AE8;--violet-clair:#A48BFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nuit);color:var(--texte);font-family:'Figtree',system-ui,sans-serif;line-height:1.5}
+.page{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:28px}
+.logo{font-weight:800;letter-spacing:.18em;font-size:20px}
+.sous{color:var(--doux);font-size:14px}
+h1{color:var(--jaune);font-size:32px;line-height:1.1;margin:0 0 8px}
+.intro{color:var(--doux);margin:0 0 24px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:20px;margin-bottom:16px}
+.etape{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--violet-clair);font-weight:700;margin-bottom:10px}
+label.depot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--bord);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--doux)}
+label.depot:hover,label.depot:focus-within{border-color:var(--violet-clair)}
+label.depot strong{color:var(--texte);font-size:17px}
+.cache{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#apercu{display:none;max-width:100%;max-height:320px;margin:14px auto 0;border-radius:10px}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border:0;border-radius:999px;background:var(--violet);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.bouton:disabled{opacity:.5;cursor:not-allowed}
+.bouton.secondaire{background:transparent;border:1px solid var(--bord);color:var(--texte)}
+.progres{height:8px;background:#1B2740;border-radius:999px;overflow:hidden;margin-top:14px;display:none}
+.progres div{height:100%;width:0;background:var(--jaune);transition:width .2s}
+#etat{color:var(--doux);font-size:14px;margin-top:8px;min-height:1.5em}
+.resultat{border:1px solid var(--bord);border-radius:12px;padding:16px;margin-top:12px}
+.ligne-lue{font-size:13px;color:var(--doux);margin:0 0 10px;word-break:break-word}
+.resultat label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.champ{width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--bord);background:#0B1320;color:var(--texte);font:inherit;font-size:16px}
+.champ:focus{outline:2px solid var(--violet-clair);outline-offset:1px}
+.prix{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:#2A2416;color:var(--jaune);font-size:13px;font-weight:600}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.liens a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--bord);color:var(--texte);text-decoration:none;font-size:14px;font-weight:600}
+.liens a:hover,.liens a:focus{border-color:var(--violet-clair);color:var(--violet-clair)}
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--doux);min-height:44px;display:flex;align-items:center}
+.lignes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.lignes button{text-align:left;background:#0B1320;border:1px solid var(--bord);color:var(--texte);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.lignes button:hover,.lignes button:focus{border-color:var(--violet-clair)}
+.vide{color:var(--doux);font-size:14px;margin:8px 0 0}
+.note{font-size:14px;color:var(--doux);margin:0}
+.ligne-devis{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bord)}
+.ligne-devis .desig{grid-column:1 / -1}
+.ligne-devis input{width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--bord);background:#0B1320;color:var(--texte);font:inherit;font-size:15px}
+.ligne-devis input:focus{outline:2px solid var(--violet-clair);outline-offset:1px}
+.ligne-devis .suppr{min-height:44px;border-radius:8px;border:1px solid var(--bord);background:transparent;color:var(--doux);cursor:pointer;font:inherit;font-size:18px}
+.ligne-devis .avant{grid-column:1 / -1;font-size:12px;color:var(--doux)}
+@media (min-width:600px){.ligne-devis{grid-template-columns:minmax(0,1fr) 96px 120px 44px}.ligne-devis .desig{grid-column:auto}}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--doux);margin-top:10px}
+.synthese{margin-top:16px;padding:16px;border-radius:12px;background:#0B1320;border:1px solid var(--bord)}
+.synthese .grand{font-size:36px;font-weight:800;color:var(--jaune);line-height:1.1}
+.synthese dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:14px 0 0}
+.synthese dt{color:var(--doux)}
+.synthese dd{margin:0;text-align:right;font-weight:600}
+.controle{margin:12px 0 0;font-size:14px}
+.ok{color:#7ED6A6}
+.ecart{color:#FFB3A1}
+footer{margin-top:28px;font-size:13px;color:var(--doux)}
+</style>
+</head>
+<body>
+<div class="page">
+<header><span class="logo">NOVA</span><span class="sous">Outil interne · comparateur de devis</span></header>
+<h1>Retrouver un matelas à partir d'un devis</h1>
+<p class="intro">Prends le devis en photo. L'outil lit les lignes « matelas », en tire une recherche et t'ouvre les comparateurs en un clic. Tu peux corriger chaque recherche avant de cliquer.</p>
+
+<section class="carte">
+<div class="etape">1 · La photo</div>
+<label class="depot" for="photo">
+<strong>Prendre ou choisir une photo du devis</strong>
+<span>Bien à plat, bien éclairé, sans reflet.</span>
+<input class="cache" type="file" id="photo" accept="image/*" capture="environment">
+</label>
+<img id="apercu" alt="Aperçu du devis">
+<div class="actions">
+<button class="bouton" id="lire" type="button" disabled>Lire le devis</button>
+<button class="bouton secondaire" id="manuel" type="button">Chercher sans photo</button>
+</div>
+<div class="progres" id="progres"><div id="barre"></div></div>
+<div id="etat" role="status" aria-live="polite"></div>
+</section>
+
+<section class="carte" id="zone-resultats" hidden>
+<div class="etape">2 · Les recherches</div>
+<div id="resultats"></div>
+<div class="actions">
+<button class="bouton secondaire" id="ajouter" type="button">Ajouter une recherche à la main</button>
+</div>
+<details id="texte-brut" hidden>
+<summary>Il manque un produit ? Choisis une ligne lue sur le devis</summary>
+<div class="lignes" id="lignes"></div>
+</details>
+</section>
+
+<section class="carte" id="zone-synthese" hidden>
+<div class="etape">3 · La remise globale du devis</div>
+<p class="note">Vérifie les lignes lues. Si la lecture s'est trompée, corrige le montant ou la remise : le calcul se met à jour.</p>
+<div class="legende"><span>Désignation</span><span>Remise en %</span><span>Total de la ligne en €</span></div>
+<div id="lignes-devis"></div>
+<div class="actions">
+<button class="bouton secondaire" id="ajouter-ligne" type="button">Ajouter une ligne</button>
+</div>
+<div class="synthese" id="synthese" aria-live="polite"></div>
+</section>
+
+<footer>
+<p>La photo est lue directement dans ton navigateur : elle n'est envoyée nulle part. Masque quand même le nom et l'adresse du client avant de partager le devis ailleurs.</p>
+<p>Limites : la lecture d'une photo n'est jamais parfaite, et certaines enseignes vendent des modèles sous un nom exclusif, introuvable ailleurs. Dans ce cas, la réponse au client est « devis à compléter », avec les questions à poser au magasin.</p>
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MARQUES = ['André Renault', 'Simmons', 'Tempur', 'Bultex', 'Epeda', 'Dunlopillo', 'Sealy', 'Tréca', 'Mérinos',
+    'Emma', 'Tediber', 'Hypnia', 'Swiss Sense', 'Duvivier', 'Bico', 'Lattoflex', 'Pikolin', 'Dorsoline', 'Magniflex',
+    'Hästens', 'Serta', 'Ikea', 'Sampur', 'Diamona', 'Hilding', 'Dormeo', 'Bonnie', 'Kipli', 'Pullman', 'Swissflex',
+    'Velda', 'Auping', 'Literie de France', 'Sommeil de Plomb'];
+
+  var MOTS_VIDES = ['matelas', 'prix', 'unitaire', 'qte', 'quantite', 'total', 'remise', 'ttc', 'ht', 'tva', 'ref',
+    'reference', 'designation', 'article', 'code', 'montant', 'net', 'eur', 'euro', 'euros', 'avec', 'sans', 'pour',
+    'des', 'les', 'une', 'aux', 'par', 'sur', 'dont', 'lot', 'unite', 'piece', 'pieces', 'ecotaxe', 'eco',
+    'participation', 'livraison', 'mise', 'service', 'garantie', 'ans', 'commande', 'devis', 'client', 'date'];
+
+  var COMPARATEURS = [
+    { nom: 'Google Shopping', lien: function (q) { return 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q); } },
+    { nom: 'Google', lien: function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); } },
+    { nom: 'idealo', lien: function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' site:idealo.fr'); } },
+    { nom: 'LeDénicheur', lien: function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' site:ledenicheur.fr'); } },
+    { nom: 'Amazon', lien: function (q) { return 'https://www.amazon.fr/s?k=' + encodeURIComponent(q); } },
+    { nom: 'Fiche technique', lien: function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' fiche technique composition'); } },
+    { nom: 'Avis', lien: function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' avis'); } }
+  ];
+
+  var champPhoto = document.getElementById('photo');
+  var apercu = document.getElementById('apercu');
+  var boutonLire = document.getElementById('lire');
+  var progres = document.getElementById('progres');
+  var barre = document.getElementById('barre');
+  var etat = document.getElementById('etat');
+  var zone = document.getElementById('zone-resultats');
+  var resultats = document.getElementById('resultats');
+  var texteBrut = document.getElementById('texte-brut');
+  var listeLignes = document.getElementById('lignes');
+  var image = null;
+
+  function normaliser(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  function extraire(bloc) {
+    // Retire les codes article internes au magasin (ex. « SIM-RFX160 »), inutiles pour chercher ailleurs.
+    bloc = bloc.replace(/(^|\s)[A-Z]{2,}[A-Z0-9]*[-_\/][A-Z0-9]+(?=\s|$)/g, ' ');
+    var n = normaliser(bloc);
+    var marque = '';
+    for (var i = 0; i < MARQUES.length; i++) {
+      if (n.indexOf(normaliser(MARQUES[i])) !== -1) { marque = MARQUES[i]; break; }
+    }
+    var dim = '';
+    var m = bloc.match(/(\d{2,3})\s*[xX×*]\s*(\d{2,3})/);
+    if (m) { dim = m[1] + 'x' + m[2]; }
+    var montants = bloc.replace(/\d{2,3}\s*[xX×*]\s*\d{2,3}/g, ' ').match(/\d{1,3}(?:[ . ]\d{3})*,\d{2}/g) || [];
+    var reste = n;
+    if (marque) { reste = reste.split(normaliser(marque)).join(' '); }
+    reste = reste.replace(/(\d{2,3})\s*[x×*]\s*(\d{2,3})/g, ' ').replace(/[€%.,:;()\/\\\-_|"'«»+=*]/g, ' ');
+    var mots = [];
+    reste.split(/\s+/).forEach(function (mot) {
+      if (!mot || /^\d+$/.test(mot) || /\d{3,}/.test(mot)) { return; }
+      var garde = mot.length >= 3 || (/\d/.test(mot) && /[a-z]/.test(mot));
+      if (garde && MOTS_VIDES.indexOf(mot) === -1 && mots.indexOf(mot) === -1 && mots.length < 5) {
+        mots.push(mot);
+      }
+    });
+    var recherche = ['matelas', marque].concat(mots).concat(dim ? [dim] : []).filter(Boolean).join(' ');
+    return { recherche: recherche, montants: montants };
+  }
+
+  function lienDe(comparateur, q) {
+    var a = document.createElement('a');
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = comparateur.nom;
+    a.href = comparateur.lien(q);
+    return a;
+  }
+
+  function ajouterCarte(ligneLue, recherche, montants) {
+    zone.hidden = false;
+    var id = 'r' + Date.now() + Math.floor(Math.random() * 1000);
+    var carte = document.createElement('div');
+    carte.className = 'resultat';
+    if (ligneLue) {
+      var p = document.createElement('p');
+      p.className = 'ligne-lue';
+      p.textContent = 'Lu sur le devis : « ' + ligneLue + ' »';
+      carte.appendChild(p);
+    }
+    var label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = 'Recherche (corrige-la si besoin)';
+    carte.appendChild(label);
+    var champ = document.createElement('input');
+    champ.className = 'champ';
+    champ.id = id;
+    champ.type = 'text';
+    champ.value = recherche || '';
+    champ.placeholder = 'Ex. : matelas Simmons Sensoft 160x200';
+    carte.appendChild(champ);
+    if (montants && montants.length) {
+      var prix = document.createElement('span');
+      prix.className = 'prix';
+      prix.textContent = 'Montants lus (à vérifier sur le devis) : ' + montants.join(' · ') + ' €';
+      carte.appendChild(prix);
+    }
+    var liens = document.createElement('div');
+    liens.className = 'liens';
+    carte.appendChild(liens);
+    function majLiens() {
+      liens.textContent = '';
+      var q = champ.value.trim();
+      if (!q) { return; }
+      COMPARATEURS.forEach(function (c) { liens.appendChild(lienDe(c, q)); });
+    }
+    champ.addEventListener('input', majLiens);
+    majLiens();
+    resultats.appendChild(carte);
+    return champ;
+  }
+
+  var MONTANT = /\d{1,3}(?:[ . ]\d{3})*,\d{2}/g;
+  var zoneSynthese = document.getElementById('zone-synthese');
+  var conteneurLignes = document.getElementById('lignes-devis');
+  var blocSynthese = document.getElementById('synthese');
+  var totalLuDevis = null;
+  var lignesHorsTotal = [];
+
+  function nombre(s) {
+    if (s === null || s === undefined) { return NaN; }
+    return parseFloat(String(s).replace(/[\s €]/g, '').replace(',', '.'));
+  }
+
+  function euro(v) {
+    return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  // Lit une ligne d'article : total de la ligne, remise (lue ou déduite du prix unitaire).
+  function analyserLigne(l) {
+    var propre = l.replace(/\d{2,3}\s*[xX×*]\s*\d{2,3}/g, ' ');
+    var montants = propre.match(MONTANT) || [];
+    if (!montants.length) { return null; }
+    var pm = propre.match(/-\s?(\d{1,2}(?:[.,]\d+)?)\s?%/);
+    var rLu = pm ? nombre(pm[1]) / 100 : null;
+    var total = nombre(montants[montants.length - 1]);
+    if (isNaN(total)) { return null; }
+    var remise = rLu || 0;
+    if (montants.length >= 2) {
+      // Le premier montant est le prix unitaire. « 1 590,00 » peut être « 1 590 € » ou « quantité 1, 590 € ».
+      var s = montants[0];
+      var candidats = [nombre(s)];
+      var coupe = s.match(/^(\d{1,2})[  ](\d{3},\d{2})$/);
+      if (coupe) { candidats.push(nombre(coupe[2])); }
+      var trouve = false;
+      for (var i = 0; i < candidats.length && !trouve; i++) {
+        var pu = candidats[i];
+        if (!(pu > 0)) { continue; }
+        if (rLu !== null) {
+          var q = total / (pu * (1 - rLu));
+          if (q > 0.98 && Math.abs(q - Math.round(q)) < 0.02) { remise = rLu; trouve = true; }
+        } else {
+          var ratio = total / pu;
+          var qte = Math.max(1, Math.ceil(ratio - 0.001));
+          var r = 1 - ratio / qte;
+          if (r > -0.001 && r < 0.6) { remise = Math.max(0, r); trouve = true; }
+        }
+      }
+    }
+    var desig = l;
+    montants.forEach(function (m) { desig = desig.replace(m, ' '); });
+    desig = desig.replace(/-\s?\d{1,2}(?:[.,]\d+)?\s?%/g, ' ').replace(/[€—–|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+    return { desig: desig, total: total, remise: Math.round(remise * 10000) / 100 };
+  }
+
+  function lireLignesDevis(lignes) {
+    var items = [];
+    var hors = [];
+    var totalLu = null;
+    var horsTotal = false;
+    lignes.forEach(function (l) {
+      var n = normaliser(l);
+      if (/alternative|non inclus|en option/.test(n)) { horsTotal = true; }
+      var montants = l.replace(/\d{2,3}\s*[xX×*]\s*\d{2,3}/g, ' ').match(MONTANT) || [];
+      if (!montants.length) { return; }
+      if (/total|net a payer/.test(n) && !/tva/.test(n)) {
+        totalLu = nombre(montants[montants.length - 1]);
+        return;
+      }
+      if (/tva|acompte|solde|reste a payer|deja regle|versement/.test(n)) { return; }
+      var item = analyserLigne(l);
+      if (item) { (horsTotal ? hors : items).push(item); }
+    });
+    return { items: items, hors: hors, totalLu: totalLu };
+  }
+
+  function champ(classe, type, valeur, nom) {
+    var c = document.createElement('input');
+    c.type = type;
+    c.className = classe;
+    c.value = valeur;
+    c.setAttribute('aria-label', nom);
+    if (type === 'text' && classe !== 'desig') { c.inputMode = 'decimal'; }
+    c.addEventListener('input', calculer);
+    return c;
+  }
+
+  function ajouterLigneDevis(item) {
+    var ligne = document.createElement('div');
+    ligne.className = 'ligne-devis';
+    var d = champ('desig', 'text', item.desig || '', 'Désignation');
+    var r = champ('remise', 'text', item.remise ? String(item.remise).replace('.', ',') : '0', 'Remise en %');
+    var t = champ('total', 'text', isNaN(item.total) ? '' : String(item.total.toFixed(2)).replace('.', ','), 'Total de la ligne en euros');
+    var s = document.createElement('button');
+    s.type = 'button';
+    s.className = 'suppr';
+    s.textContent = '×';
+    s.setAttribute('aria-label', 'Supprimer la ligne');
+    s.addEventListener('click', function () { ligne.remove(); calculer(); });
+    var avant = document.createElement('div');
+    avant.className = 'avant';
+    ligne.appendChild(d); ligne.appendChild(r); ligne.appendChild(t); ligne.appendChild(s); ligne.appendChild(avant);
+    conteneurLignes.appendChild(ligne);
+    return d;
+  }
+
+  function calculer() {
+    var sommeApres = 0;
+    var sommeAvant = 0;
+    var remApres = 0;
+    var remAvant = 0;
+    var nb = 0;
+    Array.prototype.forEach.call(conteneurLignes.querySelectorAll('.ligne-devis'), function (ligne) {
+      var total = nombre(ligne.querySelector('.total').value);
+      var remise = nombre(ligne.querySelector('.remise').value) || 0;
+      var avant = ligne.querySelector('.avant');
+      if (isNaN(total) || remise >= 100) { avant.textContent = ''; return; }
+      var prixAvant = total / (1 - remise / 100);
+      avant.textContent = remise ? 'Avant remise : ' + euro(prixAvant) : '';
+      sommeApres += total;
+      sommeAvant += prixAvant;
+      if (remise > 0) { remApres += total; remAvant += prixAvant; }
+      nb++;
+    });
+    blocSynthese.textContent = '';
+    if (!nb) { return; }
+    var remiseEuros = sommeAvant - sommeApres;
+    var pct = sommeAvant > 0 ? remiseEuros / sommeAvant * 100 : 0;
+    var grand = document.createElement('div');
+    grand.className = 'grand';
+    grand.textContent = pct.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+    var sous = document.createElement('div');
+    sous.className = 'note';
+    sous.textContent = 'de remise globale sur l\'ensemble du devis';
+    var dl = document.createElement('dl');
+    [['Total avant remises', euro(sommeAvant)], ['Remises', '− ' + euro(remiseEuros)], ['Total après remises', euro(sommeApres)]]
+      .forEach(function (p) {
+        var dt = document.createElement('dt'); dt.textContent = p[0];
+        var dd = document.createElement('dd'); dd.textContent = p[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+    blocSynthese.appendChild(grand); blocSynthese.appendChild(sous); blocSynthese.appendChild(dl);
+    if (remAvant > 0 && remAvant < sommeAvant - 0.005) {
+      var rem = document.createElement('p');
+      rem.className = 'note';
+      rem.style.marginTop = '12px';
+      rem.textContent = 'Sur les seuls articles remisés : ' +
+        ((remAvant - remApres) / remAvant * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) +
+        ' % (livraison, éco-participation et articles sans remise exclus).';
+      blocSynthese.appendChild(rem);
+    }
+    if (totalLuDevis !== null && !isNaN(totalLuDevis)) {
+      var c = document.createElement('p');
+      var ecart = sommeApres - totalLuDevis;
+      if (Math.abs(ecart) < 0.05) {
+        c.className = 'controle ok';
+        c.textContent = 'Contrôle : la somme des lignes correspond au total du devis (' + euro(totalLuDevis) + ').';
+      } else {
+        c.className = 'controle ecart';
+        c.textContent = 'Contrôle : écart de ' + euro(Math.abs(ecart)) + ' avec le total lu sur le devis (' + euro(totalLuDevis) + '). Vérifie les lignes.';
+      }
+      blocSynthese.appendChild(c);
+    }
+    if (lignesHorsTotal.length) {
+      var h = document.createElement('p');
+      h.className = 'note';
+      h.style.marginTop = '12px';
+      h.textContent = 'Non compté (hors total) : ' + lignesHorsTotal.map(function (x) { return x.desig + ' — ' + euro(x.total); }).join(' · ');
+      blocSynthese.appendChild(h);
+    }
+  }
+
+  function afficherSynthese(lignes) {
+    var devis = lireLignesDevis(lignes);
+    conteneurLignes.textContent = '';
+    totalLuDevis = devis.totalLu;
+    lignesHorsTotal = devis.hors;
+    devis.items.forEach(ajouterLigneDevis);
+    zoneSynthese.hidden = devis.items.length === 0;
+    calculer();
+  }
+
+  document.getElementById('ajouter-ligne').addEventListener('click', function () {
+    ajouterLigneDevis({ desig: '', remise: 0, total: NaN }).focus();
+  });
+
+  function analyser(texte) {
+    var lignes = texte.split(/\r?\n/).map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+      .filter(function (l) { return l.length > 2; });
+    resultats.textContent = '';
+    var trouves = 0;
+    var dejaVues = [];
+    lignes.forEach(function (ligne, i) {
+      if (!/matelas/i.test(normaliser(ligne))) { return; }
+      var bloc = ligne;
+      var info = extraire(bloc);
+      if (info.recherche.split(' ').length < 3 && lignes[i + 1]) {
+        bloc = ligne + ' ' + lignes[i + 1];
+        info = extraire(bloc);
+      }
+      if (dejaVues.indexOf(info.recherche) !== -1) { return; }
+      dejaVues.push(info.recherche);
+      ajouterCarte(bloc, info.recherche, info.montants);
+      trouves++;
+    });
+    if (!trouves) {
+      var p = document.createElement('p');
+      p.className = 'vide';
+      p.textContent = 'Aucune ligne « matelas » n\'a été reconnue. Choisis la bonne ligne ci-dessous, ou tape la recherche à la main.';
+      resultats.appendChild(p);
+    }
+    listeLignes.textContent = '';
+    lignes.forEach(function (ligne) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = ligne;
+      b.addEventListener('click', function () {
+        var info = extraire(ligne);
+        ajouterCarte(ligne, info.recherche, info.montants).focus();
+      });
+      listeLignes.appendChild(b);
+    });
+    texteBrut.hidden = lignes.length === 0;
+    texteBrut.open = !trouves;
+    afficherSynthese(lignes);
+    etat.textContent = trouves ? trouves + ' ligne(s) « matelas » trouvée(s).' : 'Lecture terminée.';
+  }
+
+  function preparer(img) {
+    var largeur = img.naturalWidth;
+    var hauteur = img.naturalHeight;
+    var echelle = Math.min(2200 / largeur, Math.max(1, 1600 / largeur));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(largeur * echelle);
+    canvas.height = Math.round(hauteur * echelle);
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    var donnees = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var px = donnees.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var gris = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      var v = Math.max(0, Math.min(255, (gris - 128) * 1.5 + 128));
+      px[i] = px[i + 1] = px[i + 2] = v;
+    }
+    ctx.putImageData(donnees, 0, 0);
+    return canvas;
+  }
+
+  champPhoto.addEventListener('change', function () {
+    var fichier = champPhoto.files && champPhoto.files[0];
+    if (!fichier) { return; }
+    var img = new Image();
+    img.onload = function () {
+      image = img;
+      apercu.src = img.src;
+      apercu.style.display = 'block';
+      boutonLire.disabled = false;
+      etat.textContent = 'Photo prête. Appuie sur « Lire le devis ».';
+    };
+    img.src = URL.createObjectURL(fichier);
+  });
+
+  boutonLire.addEventListener('click', async function () {
+    if (!image) { return; }
+    if (typeof Tesseract === 'undefined') {
+      etat.textContent = 'Le moteur de lecture n\'a pas pu se charger. Vérifie ta connexion, ou cherche sans photo.';
+      return;
+    }
+    boutonLire.disabled = true;
+    progres.style.display = 'block';
+    barre.style.width = '0';
+    etat.textContent = 'Préparation de la lecture… (la première fois, quelques secondes de chargement)';
+    var worker = null;
+    try {
+      worker = await Tesseract.createWorker('fra', 1, {
+        logger: function (m) {
+          if (m.status === 'recognizing text') {
+            barre.style.width = Math.round(m.progress * 100) + '%';
+            etat.textContent = 'Lecture du devis… ' + Math.round(m.progress * 100) + ' %';
+          }
+        }
+      });
+      var res = await worker.recognize(preparer(image));
+      analyser(res.data.text || '');
+    } catch (e) {
+      etat.textContent = 'La lecture a échoué. Essaie une photo plus nette, ou cherche sans photo.';
+    } finally {
+      if (worker) { try { await worker.terminate(); } catch (e2) {} }
+      progres.style.display = 'none';
+      boutonLire.disabled = false;
+    }
+  });
+
+  document.getElementById('manuel').addEventListener('click', function () {
+    ajouterCarte('', 'matelas ', []).focus();
+  });
+  document.getElementById('ajouter').addEventListener('click', function () {
+    ajouterCarte('', 'matelas ', []).focus();
+  });
+})();
+</script>
+</body>
+</html>
